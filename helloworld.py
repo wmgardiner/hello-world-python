@@ -1,6 +1,7 @@
 """Simple greeting CLI with configurable name and repeat count."""
 
 import argparse
+import json
 from typing import List, Optional
 
 
@@ -16,10 +17,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--name", default="World", help="Name to greet (default: World).")
     parser.add_argument("--count", type=int, default=5, help="Number of iterations (default: 5).")
     parser.add_argument("--uppercase", action="store_true", help="Output greetings in uppercase.")
+    parser.add_argument("--json", action="store_true", dest="as_json", help="Output greetings as JSON.")
     args = parser.parse_args(argv)
 
-    for line in generate_greetings(name=args.name, count=args.count, uppercase=args.uppercase):
-        print(line)
+    lines = generate_greetings(name=args.name, count=args.count, uppercase=args.uppercase)
+    if args.as_json:
+        print(json.dumps({"greetings": lines}, indent=2))
+    else:
+        for line in lines:
+            print(line)
     return 0
 
 

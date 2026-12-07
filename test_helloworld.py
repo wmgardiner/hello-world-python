@@ -1,8 +1,11 @@
 """Unit tests for helloworld.py."""
 
+import io
+import json
 import unittest
+from contextlib import redirect_stdout
 
-from helloworld import generate_greetings
+from helloworld import generate_greetings, main
 
 
 class TestHelloWorld(unittest.TestCase):
@@ -30,6 +33,15 @@ class TestHelloWorld(unittest.TestCase):
     def test_uppercase_option(self) -> None:
         lines = generate_greetings(name="World", count=1, uppercase=True)
         self.assertEqual(lines, ["HELLO, WORLD! (LOOP NUMBER 1)"])
+
+
+    def test_json_cli_output(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = main(["--name", "CI", "--count", "1", "--json"])
+        self.assertEqual(rc, 0)
+        parsed = json.loads(buf.getvalue())
+        self.assertEqual(parsed["greetings"], ["Hello, CI! (Loop number 1)"])
 
 
 if __name__ == "__main__":
